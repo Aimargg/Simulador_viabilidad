@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de viabilidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@75..110,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<aside class="riel">
+  <div class="marca">
+    <div class="marca-texto"><span class="nombre" id="marca-nombre"></span></div>
+    <div class="marca-sub" id="marca-sub"></div>
+  </div>
+
+  <nav class="vistas" aria-label="Pantallas">
+    <button data-vista="mes"><b></b><span>¿A dónde va el dinero?</span></button>
+    <button data-vista="comparar"><b></b><span id="nav-comparar"></span></button>
+    <button data-vista="tiempo"><b></b><span id="nav-tiempo"></span></button>
+    <button data-vista="impuestos"><b></b><span>¿Y si lo hacemos legal?</span></button>
+    <button data-vista="horas"><b></b><span id="nav-horas"></span></button>
+    <button data-vista="negocio"><b></b><span>Tu negocio</span></button>
+  </nav>
+
+  <section class="mesa" aria-label="Lo que podemos cambiar">
+    <div class="mesa-titulo">Prueba a cambiar</div>
+    <div id="mesa-precio"></div>
+    <div id="mesa-cantidad"></div>
+    <div class="control">
+      <div class="control-cab"><span id="riel-cobra"></span><button class="ver-mas" id="ver-formas" type="button">¿Cómo funciona cada una?</button></div>
+      <div class="formulas" role="group" aria-label="Forma de pago">
+        <button data-formula="fijo">Sueldo fijo</button>
+        <button data-formula="tramos">Según lo que entre</button>
+        <button data-formula="reparto">Reparto</button>
+        <button data-formula="fijoPct">Fijo + comisión</button>
+      </div>
+    </div>
+    <div data-param="fijo" id="mesa-fijo"></div>
+    <div data-param="reparto" id="mesa-reparto"></div>
+    <div data-param="reparto" id="mesa-minimo"></div>
+    <div data-param="fijoPct" id="mesa-fijobase"></div>
+    <div data-param="fijoPct" id="mesa-fijopct"></div>
+    <p class="nota explica" id="nota-formula"></p>
+  </section>
+</aside>
+
+<main class="lienzo">
+  <p class="contexto" id="contexto"></p>
+  <!-- 1. Un mes tipo -->
+  <section class="vista" id="v-mes" aria-live="polite">
+    <div class="veredicto">
+      <div>
+        <h1 id="mes-titular"></h1>
+        <p id="mes-sub"></p>
+      </div>
+      <dl class="lecturas">
+        <div><dt>Entra al mes</dt><dd id="mes-cobrado"></dd></div>
+        <div><dt id="mes-q-t"></dt><dd id="mes-q"></dd></div>
+        <div><dt id="mes-coste-t"></dt><dd id="mes-coste"></dd></div>
+      </dl>
+    </div>
+    <div class="mes-cuerpo">
+      <div class="cien-bloque">
+        <div class="bloque-cab"><h2>¿Llega lo que entra para lo que sale?</h2><span>las dos barras, a la misma escala</span></div>
+        <div class="balanza" id="balanza"></div>
+        <div class="leyenda" id="balanza-leyenda"></div>
+        <p class="alerta" id="mes-capacidad" hidden></p>
+      </div>
+      <div class="liquidacion">
+        <div class="bloque-cab"><h2>Las cuentas del mes</h2><span id="liq-cuando"></span></div>
+        <div id="renglones"></div>
+      </div>
+    </div>
+    <div class="canales" id="canales"></div>
+  </section>
+
+  <!-- 2. Comparar formas de pago -->
+  <section class="vista" id="v-comparar" hidden>
+    <div class="veredicto compacto">
+      <h1 id="cmp-titular"></h1>
+    </div>
+    <div class="cmp-cuerpo">
+      <div class="panel">
+        <div class="bloque-cab"><h2 id="cmp-formulas-t"></h2><span>pulsa una para probarla</span></div>
+        <div class="filas-formula" id="cmp-formulas"></div>
+      </div>
+      <div class="panel">
+        <div class="bloque-cab"><h2 id="mapa-t"></h2><span id="mapa-formula"></span></div>
+        <div id="mapa"></div>
+        <div class="leyenda" id="mapa-leyenda"></div>
+      </div>
+      <div class="panel calc">
+        <div class="bloque-cab"><h2>¿Qué haría falta?</h2><span>con la forma de pago elegida</span></div>
+        <div id="calc-objetivo"></div>
+        <div class="calc-res" id="calc-res"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. En el tiempo -->
+  <section class="vista" id="v-tiempo" hidden>
+    <div class="veredicto compacto"><h1 id="t-titular"></h1></div>
+    <div class="tiempo-cuerpo">
+      <div class="panel tiempo-ctl">
+        <div class="bloque-cab"><h2>Cómo arrancamos</h2></div>
+        <div id="t-inversion"></div>
+        <div id="t-obra"></div>
+        <div id="t-inicio"></div>
+        <div id="t-rampa"></div>
+        <div id="t-prueba"></div>
+        <div class="bloque-cab sep"><h2>Qué hacemos con lo que sobre</h2></div>
+        <div id="t-reinversion"></div>
+        <div id="t-reserva"></div>
+        <div id="t-lineas"></div>
+      </div>
+      <div class="tiempo-graf">
+        <div class="kpis" id="t-kpis"></div>
+        <div class="panel">
+          <div class="bloque-cab"><h2 id="g-mensual-t"></h2><span>morado: gana · rayado: lo ponen los socios</span></div>
+          <div id="g-mensual"></div>
+        </div>
+        <div class="panel">
+          <div class="bloque-cab"><h2>¿Cuánto lleva ganado o puesto cada uno?</h2><span>lo cobrado menos lo puesto, sumado mes a mes</span></div>
+          <div id="g-acumulado"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Impuestos -->
+  <section class="vista" id="v-impuestos" hidden>
+    <div class="veredicto compacto"><h1 id="imp-titular"></h1></div>
+    <div class="imp-ctl" id="imp-ctl"></div>
+    <div class="regimenes" id="regimenes"></div>
+  </section>
+
+  <!-- 5. Horas -->
+  <section class="vista" id="v-horas" hidden>
+    <div class="veredicto compacto"><h1 id="h-titular"></h1></div>
+    <div class="horas-cuerpo">
+      <div class="panel hoja">
+        <div class="bloque-cab">
+          <h2 id="hoja-titulo"></h2>
+          <div class="conmutador" role="group" aria-label="Cómo leer la hoja">
+            <button data-hvista="semana">Su semana</button>
+            <button data-hvista="que">Su mes: tareas</button>
+            <button data-hvista="quien">Su mes: para quién</button>
+          </div>
+        </div>
+        <div id="hoja"></div>
+        <div class="leyenda" id="hoja-leyenda"></div>
+      </div>
+      <div class="horas-lado">
+        <div class="panel">
+          <div class="bloque-cab"><h2>Lo que se lleva cada uno al mes</h2></div>
+          <div id="parte"></div>
+        </div>
+        <div class="panel" id="h-controles">
+          <div class="bloque-cab"><h2 id="h-reparte-t"></h2><span id="h-estudio-res"></span></div>
+          <div id="h-semana"></div>
+          <div class="bloque-cab sep"><h2>Horas del resto del equipo</h2><span>al mes</span></div>
+          <div id="h-otros"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Tu negocio: aquí se cambia todo -->
+  <section class="vista" id="v-negocio" hidden>
+    <div class="ed-barra" id="ed-barra">
+      <div class="ed-resumen" id="ed-resumen"></div>
+      <div class="ed-acciones">
+        <button type="button" class="ed-btn" id="ed-guardar">Guardar archivo</button>
+        <button type="button" class="ed-btn" id="ed-abrir">Abrir archivo</button>
+        <button type="button" class="ed-btn suave" id="ed-volver">Volver a negocio.js</button>
+        <input type="file" id="ed-archivo" accept=".js,.json,application/json,text/javascript" hidden>
+      </div>
+    </div>
+    <div class="editor" id="editor"></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <span><kbd>←</kbd><kbd>→</kbd> cambiar de pregunta</span>
+  <span id="pie-escenas"></span>
+  <span><kbd>F</kbd> pantalla completa</span>
+  <span><kbd>R</kbd> deshacer cambios</span>
+  <span class="pie-der" id="pie-estado"></span>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<dialog class="dialogo" id="dlg-formas" aria-labelledby="dlg-formas-t">
+  <div class="dlg-cab">
+    <div><h2 id="dlg-formas-t"></h2><p id="dlg-formas-sub"></p></div>
+    <button class="dlg-cerrar" id="dlg-cerrar" type="button" aria-label="Cerrar">Cerrar ✕</button>
+  </div>
+  <div class="dlg-formas" id="dlg-formas-cuerpo"></div>
+  <div class="dlg-pie" id="dlg-formas-pie"></div>
+</dialog>
+<script src="negocio.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
